@@ -1,0 +1,72 @@
+# Mỗi lần push lên nhánh main: build APK, gắn APK vào trang web, rồi đăng web lên GitHub Pages.
+name: Build APK và web
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 21
+          cache: gradle
+
+      - uses: android-actions/setup-android@v3
+
+      - run: npm ci
+      - run: npx cap sync android
+
+      - name: Build APK
+        working-directory: android
+        run: |
+          chmod +x gradlew
+          ./gradlew assembleDebug --no-daemon
+
+      - name: Gộp web + APK
+        run: |
+          mkdir -p site/download
+          cp -r www/. site/
+          cp android/app/build/outputs/apk/debug/app-debug.apk site/download/lich-am.apk
+          # đổi tên bộ nhớ đệm để máy người dùng tải bản mới
+          sed -i "s/lich-am-v1/lich-am-${{ github.run_number }}/" site/sw.js
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: lich-am-apk
+          path: site/download/lich-am.apk
+
+      - uses: actions/configure-pages@v5
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: site
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deploy.outputs.page_url }}
+    steps:
+      - id: deploy
+        uses: actions/deploy-pages@v4

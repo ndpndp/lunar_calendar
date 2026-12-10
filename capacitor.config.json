@@ -1,0 +1,11 @@
+{
+  "appId": "vn.phapnd.licham",
+  "appName": "Lịch âm",
+  "webDir": "www",
+  "plugins": {
+    "LocalNotifications": {
+      "smallIcon": "ic_stat_lich",
+      "iconColor": "#C8102E"
+    }
+  }
+}

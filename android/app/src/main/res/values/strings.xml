@@ -1,0 +1,7 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="app_name">Lịch âm</string>
+    <string name="title_activity_main">Lịch âm</string>
+    <string name="package_name">vn.phapnd.licham</string>
+    <string name="custom_url_scheme">vn.phapnd.licham</string>
+</resources>
